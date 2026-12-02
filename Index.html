@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1A3A4A">
+<meta name="robots" content="noindex">
+<title>Gastos da Festa</title>
+<style>
+:root{
+  --teal:#2B7A9B; --green:#4CAF50; --green-ink:#2E7D32; --sand:#E8D5B7; --deep:#1A3A4A;
+  --paper:#FBF6EC; --card:#FFFFFF; --ink:#1A3A4A; --muted:#5B7480; --line:#E3D6BE; --alert:#C0462F;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+
+/* Hero: piscina que enche conforme o gasto */
+.hero{background:var(--deep);color:#fff;padding:28px 0 0}
+.hero .wrap{padding-bottom:0}
+.hero h1{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:800;letter-spacing:-.02em}
+.hero p.sub{color:var(--sand);opacity:.85;font-size:.95rem}
+.pool{position:relative;margin:20px 0 -1px;height:210px;border-radius:var(--r) var(--r) 0 0;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(232,213,183,.25);border-bottom:0}
+.water{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(180deg,#3d9bc0,var(--teal));transition:height .9s cubic-bezier(.2,.7,.2,1),background .4s}
+.water::before,.water::after{content:"";position:absolute;left:-50%;width:200%;height:26px;top:-13px;background:radial-gradient(ellipse at 50% 100%,var(--teal) 55%,transparent 56%) 0 0/60px 26px repeat-x;animation:wave 7s linear infinite;opacity:.9}
+.water::after{top:-9px;opacity:.5;animation-duration:11s;animation-direction:reverse}
+.pool.over .water{background:linear-gradient(180deg,#d86a52,var(--alert))}
+.pool.over .water::before,.pool.over .water::after{background-image:radial-gradient(ellipse at 50% 100%,var(--alert) 55%,transparent 56%)}
+@keyframes wave{to{transform:translateX(60px)}}
+.pool-info{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 22px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.pool-info .lbl{font-size:.9rem;opacity:.95}
+.pool-info .big{font-size:clamp(2.2rem,9vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.pool-info .of{font-size:.95rem;opacity:.95}
+@media (prefers-reduced-motion:reduce){.water::before,.water::after{animation:none}.water{transition:none}}
+
+/* Resumo */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-1px;padding-top:16px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat span{display:block;font-size:.8rem;color:var(--muted)}
+.stat b{font-size:1.2rem;font-weight:800}
+.stat.ok b{color:var(--green-ink)} .stat.bad b{color:var(--alert)}
+
+/* Configuração */
+.cfg{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cfg label{flex:1 1 150px;font-size:.82rem;color:var(--muted);display:block}
+.cfg input{width:100%;margin-top:4px}
+input,select,textarea{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+
+h2{font-size:1.15rem;font-weight:800;margin:30px 0 12px}
+.cats{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.cat{margin:10px 0}
+.cat .row{display:flex;justify-content:space-between;font-size:.92rem}
+.bar{height:10px;border-radius:99px;background:#F1E6D0;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .5s}
+
+/* Lista */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 180px}
+.chips{display:flex;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:.88rem}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.list{display:grid;gap:10px;list-style:none;padding:0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--sand);grid-row:1/3}
+.item .t{font-weight:700;overflow-wrap:anywhere}
+.item .m{font-size:.82rem;color:var(--muted);grid-column:2}
+.item .v{font-weight:800;text-align:right;white-space:nowrap}
+.item .acts{grid-column:3;display:flex;gap:6px;justify-content:flex-end}
+.tag{display:inline-block;font-size:.74rem;padding:2px 9px;border-radius:99px;background:var(--sand);color:var(--deep);margin-right:6px}
+.tag.paid{background:#D9EFDA;color:var(--green-ink)}
+.tag.pend{background:#FBE3DC;color:var(--alert)}
+.icon{border:0;background:#F4ECDC;border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:1rem}
+.icon:hover{background:var(--sand)}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r)}
+
+/* Botões */
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.green{background:var(--green);color:#10300F}
+.fab{position:fixed;right:16px;bottom:16px;z-index:5;padding:15px 22px;border-radius:99px;box-shadow:0 8px 24px rgba(26,58,74,.35);font-size:1rem}
+.backup{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+
+/* Modal */
+dialog{border:0;border-radius:var(--r);padding:0;width:min(480px,calc(100% - 24px));margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(26,58,74,.6)}
+form.f{padding:20px;display:grid;gap:12px}
+form.f h3{font-size:1.2rem}
+form.f label{font-size:.85rem;color:var(--muted);display:block}
+form.f label input,form.f label select,form.f label textarea{margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fa{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.toast.show{opacity:1}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Gastos da Festa</h1>
+    <p class="sub" id="subtitle">Aniversário na roça, com piscina</p>
+    <div class="pool" id="pool" role="img" aria-label="Nível de gasto do orçamento">
+      <div class="water" id="water"></div>
+      <div class="pool-info">
+        <span class="lbl" id="heroLbl">Falta gastar</span>
+        <span class="big" id="heroBig">R$ 0,00</span>
+        <span class="of" id="heroOf">Defina o orçamento abaixo</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" aria-label="Resumo">
+    <div class="stat"><span>Gasto total</span><b id="sTotal">R$ 0,00</b></div>
+    <div class="stat ok"><span>Já pago</span><b id="sPaid">R$ 0,00</b></div>
+    <div class="stat bad"><span>A pagar</span><b id="sPend">R$ 0,00</b></div>
+    <div class="stat"><span>Por convidado</span><b id="sGuest">—</b></div>
+  </section>
+
+  <div class="cfg">
+    <label>Orçamento total (R$)
+      <input id="budget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 3000">
+    </label>
+    <label>Nº de convidados
+      <input id="guests" type="number" inputmode="numeric" min="0" step="1" placeholder="Ex.: 40">
+    </label>
+  </div>
+
+  <h2>Por categoria</h2>
+  <section class="cats" id="cats" aria-live="polite"></section>
+
+  <h2>Gastos</h2>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Buscar gasto" aria-label="Buscar gasto">
+    <div class="chips" role="group" aria-label="Filtrar por situação">
+      <button class="chip" data-f="all" aria-pressed="true">Todos</button>
+      <button class="chip" data-f="paid" aria-pressed="false">Pagos</button>
+      <button class="chip" data-f="pend" aria-pressed="false">A pagar</button>
+    </div>
+  </div>
+  <ul class="list" id="list"></ul>
+
+  <h2>Cópia dos dados</h2>
+  <div class="backup">
+    <button class="btn ghost" id="expCsv">Baixar planilha (CSV)</button>
+    <button class="btn ghost" id="expJson">Salvar backup</button>
+    <button class="btn ghost" id="impBtn">Restaurar backup</button>
+    <button class="btn ghost" id="clearBtn">Apagar tudo</button>
+    <input type="file" id="impFile" accept="application/json" class="sr" aria-label="Arquivo de backup">
+  </div>
+  <p class="note">Os dados ficam salvos só neste aparelho e navegador. Se trocar de celular ou limpar o navegador, eles somem: use "Salvar backup" de vez em quando.</p>
+</main>
+
+<button class="btn green fab" id="addBtn">+ Novo gasto</button>
+
+<dialog id="dlg">
+  <form class="f" id="form" method="dialog">
+    <h3 id="dlgTitle">Novo gasto</h3>
+    <label>O que foi?
+      <input id="fDesc" required maxlength="80" placeholder="Ex.: Carne para o churrasco">
+    </label>
+    <div class="two">
+      <label>Valor (R$)
+        <input id="fVal" type="number" inputmode="decimal" min="0" step="0.01" required>
+      </label>
+      <label>Categoria
+        <select id="fCat"></select>
+      </label>
+    </div>
+    <div class="two">
+      <label>Situação
+        <select id="fSt"><option value="pend">A pagar</option><option value="paid">Pago</option></select>
+      </label>
+      <label>Data
+        <input id="fDate" type="date">
+      </label>
+    </div>
+    <label>Observação (opcional)
+      <textarea id="fNote" rows="2" maxlength="200" placeholder="Fornecedor, quem pagou, parcelas..."></textarea>
+    </label>
+    <div class="fa">
+      <button type="button" class="btn ghost" id="cancel">Cancelar</button>
+      <button type="submit" class="btn" id="save">Salvar gasto</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  const KEY = 'gastos-festa-v1';
+  const CATS = ['Comida','Bebida','Som e música','Decoração','Espaço e piscina','Lembrancinhas','Outros'];
+  const brl = n => (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+  let state = load();
+  let filter = 'all', editId = null;
+
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if(s && Array.isArray(s.expenses)) return {budget:+s.budget||0, guests:+s.guests||0, expenses:s.expenses};
+    }catch(e){}
+    return {budget:0, guests:0, expenses:[]};
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast('Não foi possível salvar neste navegador'); }
+  }
+  function toast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200);
+  }
+
+  /* categorias no formulário */
+  $('fCat').innerHTML = CATS.map(c=>`<option>${c}</option>`).join('');
+
+  function totals(){
+    let total=0, paid=0;
+    state.expenses.forEach(e=>{ total+=e.value; if(e.status==='paid') paid+=e.value; });
+    return {total, paid, pend: total-paid};
+  }
+
+  function render(){
+    const t = totals();
+    $('sTotal').textContent = brl(t.total);
+    $('sPaid').textContent = brl(t.paid);
+    $('sPend').textContent = brl(t.pend);
+    $('sGuest').textContent = state.guests>0 && t.total>0 ? brl(t.total/state.guests) : '—';
+
+    /* piscina */
+    const b = state.budget, pool=$('pool');
+    if(b>0){
+      const pct = Math.min(100, t.total/b*100);
+      const left = b - t.total;
+      $('water').style.height = pct+'%';
+      pool.classList.toggle('over', left<0);
+      $('heroLbl').textContent = left<0 ? 'Passou do orçamento em' : 'Falta gastar';
+      $('heroBig').textContent = brl(Math.abs(left));
+      $('heroOf').textContent = `${brl(t.total)} gastos de ${brl(b)} (${Math.round(t.total/b*100)}%)`;
+    }else{
+      $('water').style.height = t.total>0 ? '30%' : '0%';
+      pool.classList.remove('over');
+      $('heroLbl').textContent = 'Gasto até agora';
+      $('heroBig').textContent = brl(t.total);
+      $('heroOf').textContent = 'Defina o orçamento abaixo para ver quanto falta';
+    }
+
+    /* categorias */
+    const by = {}; state.expenses.forEach(e=>{ by[e.cat]=(by[e.cat]||0)+e.value; });
+    const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
+    $('cats').innerHTML = rows.length ? rows.map(([c,v])=>`
+      <div class="cat"><div class="row"><span>${esc(c)}</span><b>${brl(v)}</b></div>
+      <div class="bar"><i style="width:${t.total? v/t.total*100:0}%"></i></div></div>`).join('')
+      : '<p class="note" style="margin:0">Nenhum gasto ainda. Adicione o primeiro no botão verde.</p>';
+
+    /* lista */
+    const q = $('q').value.trim().toLowerCase();
+    const items = state.expenses
+      .filter(e=> filter==='all' || e.status===filter)
+      .filter(e=> !q || (e.desc+' '+e.cat+' '+(e.note||'')).toLowerCase().includes(q))
+      .sort((a,b)=> (b.date||'').localeCompare(a.date||'') || b.id.localeCompare(a.id));
+    $('list').innerHTML = items.length ? items.map(e=>`
+      <li class="item">
+        <span class="dot" style="background:${e.status==='paid'?'var(--green)':'var(--sand)'}"></span>
+        <span class="t">${esc(e.desc)}</span>
+        <span class="v">${brl(e.value)}</span>
+        <span class="m"><span class="tag ${e.status}">${e.status==='paid'?'Pago':'A pagar'}</span><span class="tag">${esc(e.cat)}</span>${e.date? new Date(e.date+'T12:00').toLocaleDateString('pt-BR'):''}${e.note? ' · '+esc(e.note):''}</span>
+        <span class="acts">
+          <button class="icon" data-a="toggle" data-id="${e.id}" aria-label="${e.status==='paid'?'Marcar como a pagar':'Marcar como pago'}: ${esc(e.desc)}" title="${e.status==='paid'?'Marcar como a pagar':'Marcar como pago'}">${e.status==='paid'?'↩':'✓'}</button>
+          <button class="icon" data-a="edit" data-id="${e.id}" aria-label="Editar ${esc(e.desc)}" title="Editar">✎</button>
+          <button class="icon" data-a="del" data-id="${e.id}" aria-label="Excluir ${esc(e.desc)}" title="Excluir">🗑</button>
+        </span>
+      </li>`).join('')
+      : `<li class="empty">${state.expenses.length ? 'Nada encontrado com esse filtro.' : 'Sua lista está vazia. Toque em "+ Novo gasto" para começar.'}</li>`;
+  }
+
+  /* configuração */
+  $('budget').value = state.budget || '';
+  $('guests').value = state.guests || '';
+  $('budget').addEventListener('input',e=>{ state.budget = Math.max(0,+e.target.value||0); save(); render(); });
+  $('guests').addEventListener('input',e=>{ state.guests = Math.max(0,Math.floor(+e.target.value||0)); save(); render(); });
+
+  /* filtros */
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    filter=c.dataset.f;
+    document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));
+    render();
+  }));
+  $('q').addEventListener('input',render);
+
+  /* modal */
+  const dlg=$('dlg');
+  function openForm(e){
+    editId = e ? e.id : null;
+    $('dlgTitle').textContent = e ? 'Editar gasto' : 'Novo gasto';
+    $('fDesc').value = e ? e.desc : '';
+    $('fVal').value = e ? e.value : '';
+    $('fCat').value = e ? e.cat : CATS[0];
+    $('fSt').value = e ? e.status : 'pend';
+    $('fDate').value = e ? (e.date||'') : new Date().toISOString().slice(0,10);
+    $('fNote').value = e ? (e.note||'') : '';
+    dlg.showModal(); $('fDesc').focus();
+  }
+  $('addBtn').addEventListener('click',()=>openForm());
+  $('cancel').addEventListener('click',()=>dlg.close());
+  $('form').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const value = Math.round((+$('fVal').value||0)*100)/100;
+    const desc = $('fDesc').value.trim();
+    if(!desc || value<=0){ toast('Informe a descrição e um valor maior que zero'); return; }
+    const data = {desc, value, cat:$('fCat').value, status:$('fSt').value, date:$('fDate').value, note:$('fNote').value.trim()};
+    if(editId){ const i=state.expenses.findIndex(x=>x.id===editId); state.expenses[i]={...state.expenses[i],...data}; }
+    else state.expenses.push({id:uid(),...data});
+    save(); render(); dlg.close(); toast(editId?'Gasto atualizado':'Gasto adicionado');
+  });
+  dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+
+  /* ações da lista */
+  $('list').addEventListener('click',ev=>{
+    const btn = ev.target.closest('button[data-a]'); if(!btn) return;
+    const e = state.expenses.find(x=>x.id===btn.dataset.id); if(!e) return;
+    if(btn.dataset.a==='toggle'){ e.status = e.status==='paid'?'pend':'paid'; save(); render(); }
+    if(btn.dataset.a==='edit') openForm(e);
+    if(btn.dataset.a==='del' && confirm(`Excluir "${e.desc}"?`)){
+      state.expenses = state.expenses.filter(x=>x.id!==e.id); save(); render(); toast('Gasto excluído');
+    }
+  });
+
+  /* exportar / importar */
+  function download(name, text, type){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type}));
+    a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  $('expCsv').addEventListener('click',()=>{
+    const q = v => '"'+String(v).replace(/"/g,'""')+'"';
+    const head = ['Descrição','Categoria','Valor','Situação','Data','Observação'].map(q).join(';');
+    const rows = state.expenses.map(e=>[e.desc,e.cat,String(e.value).replace('.',','),e.status==='paid'?'Pago':'A pagar',e.date||'',e.note||''].map(q).join(';'));
+    download('gastos-festa.csv','\uFEFF'+[head,...rows].join('\r\n'),'text/csv;charset=utf-8');
+  });
+  $('expJson').addEventListener('click',()=>download('backup-gastos-festa.json',JSON.stringify(state,null,2),'application/json'));
+  $('impBtn').addEventListener('click',()=>$('impFile').click());
+  $('impFile').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const s=JSON.parse(r.result);
+        if(!s || !Array.isArray(s.expenses)) throw 0;
+        if(!confirm('Isso substitui os dados atuais pelos do backup. Continuar?')) return;
+        state={budget:+s.budget||0,guests:+s.guests||0,expenses:s.expenses.map(x=>({id:String(x.id||uid()),desc:String(x.desc||''),value:+x.value||0,cat:String(x.cat||'Outros'),status:x.status==='paid'?'paid':'pend',date:String(x.date||''),note:String(x.note||'')}))};
+        $('budget').value=state.budget||''; $('guests').value=state.guests||'';
+        save(); render(); toast('Backup restaurado');
+      }catch(err){ toast('Arquivo de backup inválido'); }
+    };
+    r.readAsText(f); e.target.value='';
+  });
+  $('clearBtn').addEventListener('click',()=>{
+    if(confirm('Apagar todos os gastos e configurações? Isso não pode ser desfeito.')){
+      state={budget:0,guests:0,expenses:[]}; $('budget').value=''; $('guests').value=''; save(); render(); toast('Tudo apagado');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
